@@ -35,6 +35,8 @@ out/
 .env.test.local
 .env.production.local
 .env*.local
+backend/.env
+frontend/.env
 
 # ========================
 # Logs

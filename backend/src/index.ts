@@ -1,9 +1,10 @@
 import express from 'express';
+import 'dotenv/config';
 import helmet from 'helmet';
 
 const app = express();
 app.use(helmet());
-const PORT = 4000;
+const PORT = process.env.PORT || 3000;
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok' });
