@@ -8,6 +8,7 @@
     "shared/*"
   ],
   "scripts": {
+    "predev": "docker compose up -d",
     "dev": "concurrently \"npm run dev -w backend\" \"npm run dev -w frontend\"",
     "build": "npm run build -w backend && npm run build -w frontend",
     "lint": "eslint .",
