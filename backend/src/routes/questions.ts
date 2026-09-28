@@ -1,15 +1,17 @@
 import { Router } from 'express';
 import { generateQuestion } from '../services/ai.service';
-import type { Topic, Difficulty } from '../types';
+import { generateQuestionSchema } from '../schemas';
 
 const router = Router();
 
 router.post('/', async (req, res) => {
-  const { topic, difficulty } = req.body as { topic?: Topic; difficulty?: Difficulty };
+  const parseResult = generateQuestionSchema.safeParse(req.body);
 
-  if (!topic || !difficulty) {
-    return res.status(400).json({ error: 'Invalid or missing topic/difficulty' });
+  if (!parseResult.success) {
+    return res.status(400).json({ error: 'Invalid request body', details: parseResult.error.issues });
   }
+
+  const { topic, difficulty } = parseResult.data;
 
   try {
     const question = await generateQuestion(topic, difficulty);

@@ -1,6 +1,6 @@
-export type Difficulty = 'junior' | 'mid' | 'senior';
+import type { Topic, Difficulty } from '../schemas';
 
-export type Topic = 'javascript' | 'typescript' | 'react' | 'node' | 'system-design' | 'databases' | 'devops';
+export type { Topic, Difficulty } from '../schemas';
 
 export interface Question {
   id: string;
