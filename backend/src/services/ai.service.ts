@@ -1,12 +1,15 @@
 import { GoogleGenAI } from '@google/genai';
 import type { Question, Difficulty, Topic, EvaluationResult } from '../types';
+import { evaluationResultSchema, questionTextSchema } from '../schemas';
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const MODEL = process.env.MODEL || 'gemini-3.6-flash';
 export async function generateQuestion(topic: Topic, difficulty: Difficulty): Promise<Question> {
   const prompt = `Generate one IT interview question about "${topic}" at "${difficulty}" difficulty level. 
     Respond ONLY with valid JSON in this exact shape, no markdown fences, no extra text: {"text": "the question itself"}`;
+
   const response = await ai.models.generateContent({
-    model: process.env.MODEL || 'gemini-3.6-flash',
+    model: MODEL,
     contents: prompt,
   });
 
@@ -18,7 +21,7 @@ export async function generateQuestion(topic: Topic, difficulty: Difficulty): Pr
 
   let parsed: { text: string };
   try {
-    parsed = JSON.parse(cleaned);
+    parsed = questionTextSchema.parse(JSON.parse(cleaned));
   } catch {
     throw new Error(`AI returned invalid JSON: ${cleaned}`);
   }
@@ -42,8 +45,9 @@ export async function evaluateAnswer(questionText: string, userAnswer: string): 
             "exampleAnswer": "<a strong model answer to this question>",
             "tips": ["<tip 1>", "<tip 2>"]
             }`;
+
   const response = await ai.models.generateContent({
-    model: process.env.MODEL || 'gemini-3.6-flash',
+    model: MODEL,
     contents: prompt,
   });
 
@@ -56,10 +60,9 @@ export async function evaluateAnswer(questionText: string, userAnswer: string): 
 
   let parsed: EvaluationResult;
   try {
-    parsed = JSON.parse(cleaned);
+    parsed = evaluationResultSchema.parse(JSON.parse(cleaned));
   } catch {
     throw new Error(`AI returned invalid JSON: ${cleaned}`);
   }
-
   return parsed;
 }

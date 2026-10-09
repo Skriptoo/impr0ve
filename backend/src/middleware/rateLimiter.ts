@@ -4,7 +4,7 @@ import { redis } from '../redis';
 
 export const rateLimiter = rateLimit({
   windowMs: 1000 * 60,
-  limit: 8,
+  limit: 4,
   standardHeaders: true,
   legacyHeaders: false,
   store: new RedisStore({

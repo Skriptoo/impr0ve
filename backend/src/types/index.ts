@@ -1,6 +1,5 @@
-import type { Topic, Difficulty } from '../schemas';
-
-export type { Topic, Difficulty } from '../schemas';
+import type { Topic, Difficulty, EvaluationResult } from '../schemas';
+export type { Topic, Difficulty, EvaluationResult } from '../schemas';
 
 export interface Question {
   id: string;
@@ -8,14 +7,6 @@ export interface Question {
   topic: Topic;
   difficulty: Difficulty;
   createdAt: string;
-}
-
-export interface EvaluationResult {
-  score: number;
-  whatWasGood: string;
-  whatWasMissing: string;
-  exampleAnswer: string;
-  tips: string[];
 }
 
 export interface Answer {

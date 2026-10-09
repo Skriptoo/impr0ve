@@ -14,5 +14,18 @@ export const evaluateAnswerSchema = z.object({
   userAnswer: z.string().min(1),
 });
 
+export const evaluationResultSchema = z.object({
+  score: z.number().min(0).max(100),
+  whatWasGood: z.string(),
+  whatWasMissing: z.string(),
+  exampleAnswer: z.string(),
+  tips: z.array(z.string()),
+});
+
+export const questionTextSchema = z.object({
+  text: z.string().min(1),
+});
+
+export type EvaluationResult = z.infer<typeof evaluationResultSchema>;
 export type Topic = z.infer<typeof topicSchema>;
 export type Difficulty = z.infer<typeof difficultySchema>;
