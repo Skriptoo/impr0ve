@@ -7,6 +7,19 @@ services:
     volumes:
       - redis_data:/data
     command: redis-server --appendonly yes
+  postgres:
+    image: postgres:16-alpine
+    container_name: impr0ve-postgres
+    restart: no
+    environment:
+      POSTGRES_USER: impr0ve
+      POSTGRES_PASSWORD: impr0ve_dev
+      POSTGRES_DB: impr0ve
+    ports:
+      - "55432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
 
 volumes:
   redis_data:
+  postgres_data:

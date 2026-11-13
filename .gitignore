@@ -37,6 +37,8 @@ out/
 .env*.local
 backend/.env
 frontend/.env
+backend/src/generated/prisma
+
 
 # ========================
 # Logs
