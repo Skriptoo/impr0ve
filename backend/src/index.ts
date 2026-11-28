@@ -5,6 +5,7 @@ import questionsRouter from './routes/questions';
 import evaluateRouter from './routes/evaluate';
 import { authRouter } from './routes/auth';
 import { rateLimiter } from './middleware/rateLimiter';
+import { aiRouter } from './routes/ai';
 
 const app = express();
 app.use(helmet());
@@ -13,6 +14,7 @@ const PORT = process.env.PORT || 3000;
 
 app.use('/api/questions', rateLimiter, questionsRouter);
 app.use('/api/evaluate', rateLimiter, evaluateRouter);
+app.use('/api', aiRouter);
 app.use('/auth', authRouter);
 
 app.use((err: Error, req: express.Request, res: express.Response, _next: NextFunction) => {
