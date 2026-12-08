@@ -1,7 +1,9 @@
 import bcrypt from 'bcrypt';
-import { RegisterInput } from '../schemas/auth.schema';
-import { prisma } from '../prisma';
+import { LoginInput, RegisterInput } from '../schemas/auth.schema';
+import { prisma } from '../lib/prisma';
 import { Prisma } from '@prisma/client';
+import { EmailTakenError, InvalidCredentialsError } from '../errors';
+import { signAccessToken } from '../lib/jwt';
 
 export async function registerUser({ email, password }: RegisterInput) {
   const passwordHash = await bcrypt.hash(password, 12);
@@ -12,17 +14,18 @@ export async function registerUser({ email, password }: RegisterInput) {
     });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-      //throw new Error('Error has occurred when trying to register user');
+      throw new EmailTakenError();
     }
     throw err;
   }
 }
+const DUMMY_HASH = bcrypt.hashSync('dummy-password', 12);
 
-/*
 export async function loginUser({ email, password }: LoginInput) {
   const user = await prisma.user.findUnique({ where: { email } });
-  const valid = user !== null && (await bcrypt.compare(password, user.passwordHash));
-  if (!user || !valid) throw new InvalidCredentialsError(); // same error for both cases
+  const valid = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
+  if (!user || !valid) {
+    throw new InvalidCredentialsError();
+  }
+  return { user: { id: user.id, email: user.email }, accessToken: signAccessToken(user.id) };
 }
-
- */

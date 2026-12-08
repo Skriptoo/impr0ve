@@ -1,5 +1,5 @@
 import { RequestHandler } from 'express';
-import { evaluateAnswerSchema, generateQuestionSchema } from '../schemas';
+import { evaluateAnswerSchema, generateQuestionSchema } from '../schemas/ai.schema';
 import * as aiService from '../services/ai.service';
 
 export const generateQuestion: RequestHandler = async (req, res) => {
