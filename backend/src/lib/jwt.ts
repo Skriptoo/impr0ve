@@ -21,11 +21,7 @@ export function signAccessToken(userId: string): string {
 export function verifyAccessToken(token: string): string {
   try {
     const payload = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
-    const parsed = payloadSchema.safeParse(payload);
-    if (!parsed.success) {
-      throw new UnauthorizedError();
-    }
-    return parsed.data.sub;
+    return payloadSchema.parse(payload).sub;
   } catch {
     throw new UnauthorizedError();
   }
