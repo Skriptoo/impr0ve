@@ -1,7 +1,7 @@
 import bcrypt from 'bcrypt';
 import { RegisterInput } from '../schemas/auth.schema';
 import { prisma } from '../prisma';
-import { Prisma } from '@prisma/client';
+import { Prisma } from '../generated/prisma/client';
 
 export async function registerUser({ email, password }: RegisterInput) {
   const passwordHash = await bcrypt.hash(password, 12);
