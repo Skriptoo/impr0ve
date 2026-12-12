@@ -1,5 +1,5 @@
-import type { Topic, Difficulty, EvaluationResult } from '../schemas';
-export type { Topic, Difficulty, EvaluationResult } from '../schemas';
+import type { Topic, Difficulty, EvaluationResult } from '../schemas/ai.schema';
+export type { Topic, Difficulty, EvaluationResult } from '../schemas/ai.schema';
 
 export interface Question {
   id: string;

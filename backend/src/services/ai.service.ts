@@ -1,6 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
 import type { Question, Difficulty, Topic, EvaluationResult } from '../types';
-import { evaluationResultSchema, questionTextSchema } from '../schemas';
+import { evaluationResultSchema, questionTextSchema } from '../schemas/ai.schema';
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 const MODEL = process.env.MODEL || 'gemini-3.6-flash';
