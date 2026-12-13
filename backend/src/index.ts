@@ -5,10 +5,10 @@ import { authRouter } from './routes/auth';
 import { aiRouter } from './routes/ai';
 
 const app = express();
-app.use(helmet());
-app.use(express.json());
 const PORT = process.env.PORT || 3001;
 
+app.use(helmet());
+app.use(express.json());
 app.use('/api', aiRouter);
 app.use('/auth', authRouter);
 

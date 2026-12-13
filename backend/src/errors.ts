@@ -25,3 +25,10 @@ export class UnauthorizedError extends HttpError {
     super(401, 'Unauthorized');
   }
 }
+
+export class AiResponseError extends Error {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'AiResponseError';
+  }
+}
