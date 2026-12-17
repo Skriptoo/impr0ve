@@ -2,7 +2,7 @@ import bcrypt from 'bcrypt';
 import { LoginInput, RegisterInput } from '../schemas/auth.schema';
 import { prisma } from '../lib/prisma';
 import { Prisma } from '../generated/prisma/client';
-import { EmailTakenError, InvalidCredentialsError } from '../errors';
+import { EmailTakenError, InvalidCredentialsError, UnauthorizedError } from '../errors';
 import { signAccessToken } from '../lib/jwt';
 
 export async function registerUser({ email, password }: RegisterInput) {
@@ -28,4 +28,15 @@ export async function loginUser({ email, password }: LoginInput) {
     throw new InvalidCredentialsError();
   }
   return { user: { id: user.id, email: user.email }, accessToken: signAccessToken(user.id) };
+}
+
+export async function getUserById(id: string) {
+  const user = await prisma.user.findUnique({
+    where: { id },
+    select: { id: true, email: true, createdAt: true },
+  });
+  if (!user) {
+    throw new UnauthorizedError();
+  }
+  return user;
 }

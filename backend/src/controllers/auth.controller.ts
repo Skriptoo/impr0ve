@@ -1,6 +1,7 @@
 import { RequestHandler } from 'express';
 import * as authService from '../services/auth.service';
 import { loginSchema, registerSchema } from '../schemas/auth.schema';
+import { authenticated } from '../middleware/authenticate';
 
 export const register: RequestHandler = async (req, res) => {
   const parsed = registerSchema.parse(req.body);
@@ -13,10 +14,7 @@ export const login: RequestHandler = async (req, res) => {
   res.json(await authService.loginUser(parsed));
 };
 
-/*
-export const me: RequestHandler = async (req, res) => {
-  const user = await authService.getUserById(req.userId);
+export const getUser = authenticated(async (userId, _req, res) => {
+  const user = await authService.getUserById(userId);
   res.json({ user });
-};
-
- */
+});

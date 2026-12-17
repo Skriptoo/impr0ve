@@ -1,16 +1,39 @@
-import { GoogleGenAI } from '@google/genai';
+import { ApiError, GoogleGenAI } from '@google/genai';
 import type { ZodType } from 'zod';
 import { evaluationResultSchema, questionTextSchema } from '../schemas/ai.schema';
 import type { Difficulty, EvaluationResult, Question, Topic } from '../types';
-import { AiResponseError } from '../errors';
+import { AiRateLimitError, AiResponseError, AiUnavailableError } from '../errors';
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 const MODEL = process.env.MODEL || 'gemini-3.6-flash';
+const MODELS = [MODEL, process.env.FALLBACK_MODEL].filter((name): name is string => Boolean(name));
+const UPSTREAM_STATUSES: readonly number[] = [429, 503, 504];
+
+const callLLM = async (prompt: string): Promise<string | undefined> => {
+  for (const [index, model] of MODELS.entries()) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: prompt,
+        config: { httpOptions: { timeout: 20_000 } },
+      });
+      return response.text;
+    } catch (err) {
+      if (!(err instanceof ApiError) || !UPSTREAM_STATUSES.includes(err.status)) {
+        throw err;
+      }
+      const isLastModel = index === MODELS.length - 1;
+      if (!isLastModel) {
+        continue;
+      }
+      throw err.status === 429 ? new AiRateLimitError() : new AiUnavailableError();
+    }
+  }
+  throw new Error('No AI model configured');
+};
 
 async function generateValidated<T>(prompt: string, schema: ZodType<T>): Promise<T> {
-  const response = await ai.models.generateContent({ model: MODEL, contents: prompt });
-
-  const rawText = response.text?.trim();
+  const rawText = (await callLLM(prompt))?.trim();
   if (!rawText) {
     throw new AiResponseError('No text response from AI');
   }

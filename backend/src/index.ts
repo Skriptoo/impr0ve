@@ -1,8 +1,9 @@
 import 'dotenv/config';
-import express, { NextFunction } from 'express';
+import express from 'express';
 import helmet from 'helmet';
 import { authRouter } from './routes/auth';
 import { aiRouter } from './routes/ai';
+import { errorHandler } from './middleware/errorHandler';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -10,12 +11,8 @@ const PORT = process.env.PORT || 3001;
 app.use(helmet());
 app.use(express.json());
 app.use('/api', aiRouter);
-app.use('/auth', authRouter);
-
-app.use((err: Error, req: express.Request, res: express.Response, _next: NextFunction) => {
-  console.error(err);
-  res.status(500).json({ error: 'Something went wrong' });
-});
+app.use('/api/auth', authRouter);
+app.use(errorHandler);
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok' });
