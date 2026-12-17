@@ -26,6 +26,18 @@ export class UnauthorizedError extends HttpError {
   }
 }
 
+export class AiUnavailableError extends HttpError {
+  constructor() {
+    super(503, 'AI service is temporarily unavailable, please try again shortly');
+  }
+}
+
+export class AiRateLimitError extends HttpError {
+  constructor() {
+    super(429, 'AI rate limit reached, please try again shortly');
+  }
+}
+
 export class AiResponseError extends Error {
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
