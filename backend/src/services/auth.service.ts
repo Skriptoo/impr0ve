@@ -4,6 +4,7 @@ import { prisma } from '../lib/prisma';
 import { Prisma } from '../generated/prisma/client';
 import { EmailTakenError, InvalidCredentialsError, UnauthorizedError } from '../errors';
 import { signAccessToken } from '../lib/jwt';
+import { consumeRefreshToken, issueRefreshToken, revokeRefreshToken } from '../lib/refreshTokens';
 
 export async function registerUser({ email, password }: RegisterInput) {
   const passwordHash = await bcrypt.hash(password, 12);
@@ -27,8 +28,28 @@ export async function loginUser({ email, password }: LoginInput) {
   if (!user || !valid) {
     throw new InvalidCredentialsError();
   }
-  return { user: { id: user.id, email: user.email }, accessToken: signAccessToken(user.id) };
+  return {
+    user: { id: user.id, email: user.email },
+    accessToken: signAccessToken(user.id),
+    refreshToken: await issueRefreshToken(user.id),
+  };
 }
+
+export const refreshSession = async (refreshToken: string) => {
+  const userId = await consumeRefreshToken(refreshToken);
+  if (!userId) {
+    throw new UnauthorizedError();
+  }
+  await getUserById(userId);
+  return {
+    accessToken: signAccessToken(userId),
+    refreshToken: await issueRefreshToken(userId),
+  };
+};
+
+export const logoutUser = async (refreshToken: string): Promise<void> => {
+  await revokeRefreshToken(refreshToken);
+};
 
 export async function getUserById(id: string) {
   const user = await prisma.user.findUnique({
