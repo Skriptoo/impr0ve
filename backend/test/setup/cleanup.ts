@@ -1,6 +1,6 @@
 import { afterAll, beforeEach } from 'vitest';
-import { redis } from '../src/lib/redis';
-import { prisma } from '../src/lib/prisma';
+import { redis } from '../../src/shared/lib/redis';
+import { prisma } from '../../src/shared/lib/prisma';
 
 beforeEach(async () => {
   await prisma.user.deleteMany();

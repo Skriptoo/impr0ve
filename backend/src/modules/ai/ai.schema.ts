@@ -29,3 +29,11 @@ export const questionTextSchema = z.object({
 export type EvaluationResult = z.infer<typeof evaluationResultSchema>;
 export type Topic = z.infer<typeof topicSchema>;
 export type Difficulty = z.infer<typeof difficultySchema>;
+
+export interface Question {
+  id: string;
+  text: string;
+  topic: Topic;
+  difficulty: Difficulty;
+  createdAt: string;
+}

@@ -1,10 +1,10 @@
 import bcrypt from 'bcrypt';
-import { LoginInput, RegisterInput } from '../schemas/auth.schema';
-import { prisma } from '../lib/prisma';
-import { Prisma } from '../generated/prisma/client';
-import { EmailTakenError, InvalidCredentialsError, UnauthorizedError } from '../errors';
-import { signAccessToken } from '../lib/jwt';
-import { consumeRefreshToken, issueRefreshToken, revokeRefreshToken } from '../lib/refreshTokens';
+import { LoginInput, RegisterInput } from './auth.schema';
+import { prisma } from '../../shared/lib/prisma';
+import { Prisma } from '../../generated/prisma/client';
+import { EmailTakenError, InvalidCredentialsError, UnauthorizedError } from '../../shared/errors';
+import { signAccessToken } from '../../shared/lib/jwt';
+import { consumeRefreshToken, issueRefreshToken, revokeRefreshToken } from './refreshTokens';
 
 export async function registerUser({ email, password }: RegisterInput) {
   const passwordHash = await bcrypt.hash(password, 12);

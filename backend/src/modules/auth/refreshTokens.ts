@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { redis } from './redis';
+import { redis } from '../../shared/lib/redis';
 
 const REFRESH_TTL_SECONDS = 7 * 24 * 60 * 60;
 

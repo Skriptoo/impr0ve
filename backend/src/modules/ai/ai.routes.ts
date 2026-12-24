@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import * as aiController from '../controllers/ai.controller';
-import { rateLimiter } from '../middleware/rateLimiter';
+import * as aiController from './ai.controller';
+import { rateLimiter } from '../../shared/middleware/rateLimiter';
 
 export const aiRouter = Router();
 

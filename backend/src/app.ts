@@ -1,9 +1,9 @@
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
-import { errorHandler } from './middleware/errorHandler';
-import { aiRouter } from './routes/ai';
-import { authRouter } from './routes/auth';
+import { errorHandler } from './shared/middleware/errorHandler';
+import { aiRouter } from './modules/ai/ai.routes';
+import { authRouter } from './modules/auth/auth.routes';
 
 export const app = express();
 

@@ -1,8 +1,8 @@
 import { ApiError, GoogleGenAI } from '@google/genai';
 import type { ZodType } from 'zod';
-import { evaluationResultSchema, questionTextSchema } from '../schemas/ai.schema';
-import type { Difficulty, EvaluationResult, Question, Topic } from '../types';
-import { AiRateLimitError, AiResponseError, AiUnavailableError } from '../errors';
+import { evaluationResultSchema, questionTextSchema } from './ai.schema';
+import type { Difficulty, EvaluationResult, Question, Topic } from './ai.schema';
+import { AiRateLimitError, AiResponseError, AiUnavailableError } from '../../shared/errors';
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 const MODEL = process.env.MODEL || 'gemini-3.6-flash';

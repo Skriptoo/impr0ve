@@ -1,6 +1,6 @@
-import { authenticated } from '../middleware/authenticate';
-import { evaluateAnswerSchema, generateQuestionSchema } from '../schemas/ai.schema';
-import * as aiService from '../services/ai.service';
+import { authenticated } from '../../shared/middleware/authenticate';
+import { evaluateAnswerSchema, generateQuestionSchema } from './ai.schema';
+import * as aiService from './ai.service';
 
 export const generateQuestion = authenticated(async (_userId, req, res) => {
   const { topic, difficulty } = generateQuestionSchema.parse(req.body);

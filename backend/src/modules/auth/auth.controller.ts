@@ -1,9 +1,9 @@
 import { RequestHandler } from 'express';
-import * as authService from '../services/auth.service';
-import { loginSchema, refreshCookieSchema, registerSchema } from '../schemas/auth.schema';
-import { authenticated } from '../middleware/authenticate';
-import { clearRefreshCookie, setRefreshCookie } from '../lib/refreshCookie';
-import { UnauthorizedError } from '../errors';
+import * as authService from './auth.service';
+import { loginSchema, refreshCookieSchema, registerSchema } from './auth.schema';
+import { authenticated } from '../../shared/middleware/authenticate';
+import { clearRefreshCookie, setRefreshCookie } from './refreshCookie';
+import { UnauthorizedError } from '../../shared/errors';
 
 export const register: RequestHandler = async (req, res) => {
   const parsed = registerSchema.parse(req.body);
