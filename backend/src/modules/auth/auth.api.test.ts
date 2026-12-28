@@ -2,6 +2,7 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { app } from '../../app';
 import { credentials, loginResponseSchema, loginUser, refreshCookieFrom, registerUser } from '../../../test/helpers/auth';
+import { prisma } from '../../shared/lib/prisma';
 
 describe('POST /api/auth/register', () => {
   it('creates a user and returns only public fields', async () => {
@@ -40,6 +41,14 @@ describe('POST /api/auth/register', () => {
     const res = await request(app).post('/api/auth/register').send({ email: credentials.email, password: 'short' });
 
     expect(res.status).toBe(400);
+  });
+
+  it('stores the password as an argon2id hash', async () => {
+    await registerUser();
+
+    const user = await prisma.user.findUniqueOrThrow({ where: { email: credentials.email } });
+
+    expect(user.passwordHash).toMatch(/^\$argon2id\$/);
   });
 });
 

@@ -1,4 +1,4 @@
-import bcrypt from 'bcrypt';
+import argon2 from 'argon2';
 import { LoginInput, RegisterInput } from './auth.schema';
 import { prisma } from '../../shared/lib/prisma';
 import { Prisma } from '../../generated/prisma/client';
@@ -6,8 +6,17 @@ import { EmailTakenError, InvalidCredentialsError, UnauthorizedError } from '../
 import { signAccessToken } from '../../shared/lib/jwt';
 import { consumeRefreshToken, issueRefreshToken, revokeRefreshToken } from './refreshTokens';
 
+const HASH_OPTIONS = {
+  type: argon2.argon2id,
+  memoryCost: 19456,
+  timeCost: 2,
+  parallelism: 1,
+} as const;
+
+const DUMMY_HASH = argon2.hash('dummy-password', HASH_OPTIONS);
+
 export async function registerUser({ email, password }: RegisterInput) {
-  const passwordHash = await bcrypt.hash(password, 12);
+  const passwordHash = await argon2.hash(password, HASH_OPTIONS);
   try {
     return await prisma.user.create({
       data: { email, passwordHash },
@@ -20,11 +29,10 @@ export async function registerUser({ email, password }: RegisterInput) {
     throw err;
   }
 }
-const DUMMY_HASH = bcrypt.hashSync('dummy-password', 12);
 
 export async function loginUser({ email, password }: LoginInput) {
   const user = await prisma.user.findUnique({ where: { email } });
-  const valid = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
+  const valid = await argon2.verify(user?.passwordHash ?? (await DUMMY_HASH), password);
   if (!user || !valid) {
     throw new InvalidCredentialsError();
   }
