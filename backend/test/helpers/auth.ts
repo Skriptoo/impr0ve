@@ -7,9 +7,9 @@ export const credentials = { email: 'user@example.com', password: 'password123' 
 
 export const loginResponseSchema = z.object({ accessToken: z.string() });
 
-export const registerUser = () => request(app).post('/api/auth/register').send(credentials);
+export const registerUser = (email = credentials.email) => request(app).post('/api/auth/register').send({ email, password: credentials.password });
 
-export const loginUser = (password = credentials.password) => request(app).post('/api/auth/login').send({ email: credentials.email, password });
+export const loginUser = (password = credentials.password, email = credentials.email) => request(app).post('/api/auth/login').send({ email, password });
 
 export const refreshCookieFrom = (res: request.Response): string => {
   const cookie = (res.get('Set-Cookie') ?? []).find((c) => c.startsWith('refreshToken='));
@@ -22,9 +22,9 @@ export const refreshCookieFrom = (res: request.Response): string => {
   return pair;
 };
 
-export const createAccessToken = async (): Promise<string> => {
-  await registerUser();
-  const res = await loginUser();
+export const createAccessToken = async (email = credentials.email): Promise<string> => {
+  await registerUser(email);
+  const res = await loginUser(credentials.password, email);
 
   return loginResponseSchema.parse(res.body).accessToken;
 };

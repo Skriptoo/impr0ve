@@ -177,4 +177,22 @@ describe('AI routes', () => {
       expect(res.status).toBe(502);
     });
   });
+  describe('AI rate limiting', () => {
+    const postQuestionWith = (token: string) => request(app).post('/api/question').set('Authorization', `Bearer ${token}`).send(questionBody);
+
+    it('limits each user separately, not per IP', async () => {
+      generateContent.mockResolvedValue({ text: '{"text":"What is a closure?"}' });
+      const tokenA = await createAccessToken('a@example.com');
+      const tokenB = await createAccessToken('b@example.com');
+
+      for (let attempt = 0; attempt < 6; attempt += 1) {
+        await postQuestionWith(tokenA);
+      }
+      const blockedA = await postQuestionWith(tokenA);
+      const allowedB = await postQuestionWith(tokenB);
+
+      expect(blockedA.status).toBe(429);
+      expect(allowedB.status).toBe(200);
+    });
+  });
 });

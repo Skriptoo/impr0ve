@@ -13,9 +13,12 @@ const getBearerToken = (req: Request): string => {
   return header.slice(BEARER_PREFIX.length);
 };
 
+export const getAuthenticatedUserId = (req: Request): string => {
+  return verifyAccessToken(getBearerToken(req));
+};
+
 export const authenticated = (handler: AuthedHandler): RequestHandler => {
   return async (req, res) => {
-    const userId = verifyAccessToken(getBearerToken(req));
-    await handler(userId, req, res);
+    await handler(getAuthenticatedUserId(req), req, res);
   };
 };
