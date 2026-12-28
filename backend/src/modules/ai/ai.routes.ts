@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import * as aiController from './ai.controller';
-import { rateLimiter } from '../../shared/middleware/rateLimiter';
+import { aiRateLimiter } from '../../shared/middleware/rateLimiter';
 
 export const aiRouter = Router();
 
-aiRouter.post('/question', rateLimiter, aiController.generateQuestion);
-aiRouter.post('/evaluate', rateLimiter, aiController.evaluateAnswer);
+aiRouter.post('/question', aiRateLimiter, aiController.generateQuestion);
+aiRouter.post('/evaluate', aiRateLimiter, aiController.evaluateAnswer);
