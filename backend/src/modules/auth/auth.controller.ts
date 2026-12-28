@@ -13,9 +13,9 @@ export const register: RequestHandler = async (req, res) => {
 
 export const login: RequestHandler = async (req, res) => {
   const input = loginSchema.parse(req.body);
-  const { refreshToken, ...session } = await authService.loginUser(input);
+  const { refreshToken, ...response } = await authService.loginUser(input);
   setRefreshCookie(res, refreshToken);
-  res.json(session);
+  res.json(response);
 };
 
 export const refresh: RequestHandler = async (req, res) => {
