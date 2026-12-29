@@ -3,7 +3,7 @@ services:
     image: redis:7-alpine
     container_name: impr0ve-redis
     ports:
-      - "6379:6379"
+      - '6379:6379'
     volumes:
       - redis_data:/data
     command: redis-server --appendonly yes
@@ -16,7 +16,7 @@ services:
       POSTGRES_PASSWORD: impr0ve_dev
       POSTGRES_DB: impr0ve
     ports:
-      - "55432:5432"
+      - '55432:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
