@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    env:
+      # Same dummy value as backend/.env.test. Prisma needs it to load its config.
+      DATABASE_URL: postgresql://impr0ve:impr0ve_dev@127.0.0.1:55432/impr0ve_test
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: impr0ve
+          POSTGRES_PASSWORD: impr0ve_dev
+          POSTGRES_DB: impr0ve_test
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U impr0ve -d impr0ve_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx prisma generate
+        working-directory: backend
+
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck -w backend
+      - run: npm run test
+      - run: npm run build
