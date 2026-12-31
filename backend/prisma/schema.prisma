@@ -4,7 +4,6 @@ generator client {
   moduleFormat = "cjs"
 }
 
-
 datasource db {
   provider = "postgresql"
 }
@@ -14,4 +13,35 @@ model User {
   email        String   @unique
   passwordHash String
   createdAt    DateTime @default(now())
+  answers      Answer[]
+}
+
+model Question {
+  id         String   @id @default(uuid())
+  topic      String
+  difficulty String
+  subtopic   String
+  text       String
+  createdAt  DateTime @default(now())
+  answers    Answer[]
+
+  @@index([topic, difficulty, subtopic, createdAt])
+}
+
+model Answer {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId     String
+  question       Question @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  userAnswer     String
+  score          Float
+  whatWasGood    String
+  whatWasMissing String
+  exampleAnswer  String
+  tips           String[]
+  createdAt      DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, questionId])
 }
