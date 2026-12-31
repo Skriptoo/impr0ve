@@ -1,7 +1,7 @@
 import { ApiError, GoogleGenAI } from '@google/genai';
 import type { ZodType } from 'zod';
 import { evaluationResultSchema, questionTextSchema } from './ai.schema';
-import type { Difficulty, EvaluationResult, Question, Topic } from './ai.schema';
+import type { Difficulty, EvaluationResult, Topic } from './ai.schema';
 import { AiRateLimitError, AiResponseError, AiUnavailableError } from '../../shared/errors';
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
@@ -54,20 +54,14 @@ async function generateValidated<T>(prompt: string, schema: ZodType<T>): Promise
   return parsed.data;
 }
 
-export async function generateQuestion(topic: Topic, difficulty: Difficulty): Promise<Question> {
-  const prompt = `Generate one IT interview question about "${topic}" at "${difficulty}" difficulty level.
+export const generateQuestionText = async (topic: Topic, difficulty: Difficulty, subtopic: string, existing: string[]): Promise<string> => {
+  const avoid = existing.length ? `\n    Ask something clearly different from these questions:\n${existing.map((text) => `    - ${text}`).join('\n')}` : '';
+  const prompt = `Generate one IT interview question about "${subtopic}" in "${topic}" at "${difficulty}" difficulty level.${avoid}
     Respond ONLY with valid JSON in this exact shape, no markdown fences, no extra text: {"text": "the question itself"}`;
 
   const { text } = await generateValidated(prompt, questionTextSchema);
-
-  return {
-    id: crypto.randomUUID(),
-    text,
-    topic,
-    difficulty,
-    createdAt: new Date().toISOString(),
-  };
-}
+  return text;
+};
 
 export async function evaluateAnswer(questionText: string, userAnswer: string): Promise<EvaluationResult> {
   const prompt = `You are grading a candidate's answer to a technical interview question.

@@ -4,6 +4,7 @@ import { prisma } from '../../src/shared/lib/prisma';
 
 beforeEach(async () => {
   await prisma.user.deleteMany();
+  await prisma.question.deleteMany();
   await redis.flushdb();
 });
 

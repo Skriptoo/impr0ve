@@ -4,6 +4,16 @@ export const topicSchema = z.enum(['javascript', 'typescript', 'react', 'node', 
 
 export const difficultySchema = z.enum(['junior', 'mid', 'senior']);
 
+export const subtopics: Record<Topic, readonly [string, ...string[]]> = {
+  javascript: ['closures', 'the event loop', 'promises and async/await', 'prototypes', 'scope and hoisting', 'array and object methods'],
+  typescript: ['generics', 'type narrowing', 'utility types', 'interfaces and type aliases', 'unknown, any and never'],
+  react: ['hooks', 'rendering and reconciliation', 'state management', 'effects', 'performance'],
+  node: ['the event loop', 'streams', 'modules', 'error handling', 'HTTP servers and middleware'],
+  'system-design': ['caching', 'load balancing', 'API design', 'message queues', 'scaling databases'],
+  databases: ['indexes', 'transactions', 'normalization', 'joins', 'SQL versus NoSQL'],
+  devops: ['CI/CD', 'containers', 'monitoring and logging', 'deployment strategies', 'environment configuration'],
+};
+
 export const generateQuestionSchema = z.object({
   topic: topicSchema,
   difficulty: difficultySchema,
