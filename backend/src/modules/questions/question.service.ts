@@ -1,6 +1,6 @@
-import { subtopics } from './ai.schema';
-import type { Difficulty, Question, Topic } from './ai.schema';
-import { generateQuestionText } from './ai.service';
+import { subtopics } from './question.schema';
+import type { Difficulty, Question, Topic } from './question.schema';
+import { generateQuestionText } from '../ai/ai.service';
 import { prisma } from '../../shared/lib/prisma';
 
 const RECENT_QUESTIONS_IN_PROMPT = 20;

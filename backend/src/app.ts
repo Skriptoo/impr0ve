@@ -2,8 +2,9 @@ import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
 import { errorHandler } from './shared/middleware/errorHandler';
-import { aiRouter } from './modules/ai/ai.routes';
 import { authRouter } from './modules/auth/auth.routes';
+import { questionRouter } from './modules/questions/question.routes';
+import { answerRouter } from './modules/answers/answer.routes';
 
 export const app = express();
 
@@ -15,6 +16,7 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
 
-app.use('/api', aiRouter);
+app.use('/api', answerRouter);
+app.use('/api', questionRouter);
 app.use('/api/auth', authRouter);
 app.use(errorHandler);

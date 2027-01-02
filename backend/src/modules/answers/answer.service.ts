@@ -1,5 +1,5 @@
-import { evaluateAnswer } from './ai.service';
-import type { EvaluationResult } from './ai.schema';
+import { evaluateAnswer } from '../ai/ai.service';
+import type { EvaluationResult } from '../ai/ai.schema';
 import { prisma } from '../../shared/lib/prisma';
 import { QuestionNotFoundError } from '../../shared/errors';
 
