@@ -20,8 +20,8 @@ export const generateQuestionSchema = z.object({
 });
 
 export const evaluateAnswerSchema = z.object({
-  questionText: z.string().min(1),
-  userAnswer: z.string().min(1),
+  questionId: z.uuid(),
+  userAnswer: z.string().trim().min(1).max(5000),
 });
 
 export const evaluationResultSchema = z.object({

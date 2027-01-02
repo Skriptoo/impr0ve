@@ -38,6 +38,12 @@ export class AiRateLimitError extends HttpError {
   }
 }
 
+export class QuestionNotFoundError extends HttpError {
+  constructor() {
+    super(404, 'Question not found');
+  }
+}
+
 export class AiResponseError extends Error {
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
